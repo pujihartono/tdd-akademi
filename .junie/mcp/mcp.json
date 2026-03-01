@@ -1,0 +1,11 @@
+{
+    "mcpServers": {
+        "laravel-boost": {
+            "command": "/Users/hartono/Library/Application Support/Herd/bin/php85",
+            "args": [
+                "/Users/hartono/Dev/Other/AkademiUji/artisan",
+                "boost:mcp"
+            ]
+        }
+    }
+}
