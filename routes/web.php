@@ -3,6 +3,7 @@
 use App\Http\Controllers\CourseController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EnrollmentController;
+use App\Http\Controllers\LessonController;
 use Illuminate\Support\Facades\Route;
 use Laravel\Fortify\Features;
 
@@ -17,6 +18,18 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/courses/{course:slug}/enroll', [EnrollmentController::class, 'store'])
         ->middleware('auth')
         ->name('courses.enroll');
+
+    // Tampilkan halaman lesson
+    Route::get(
+        '/courses/{course:slug}/lessons/{lesson}',
+        [LessonController::class, 'show']
+    )->name('lessons.show');
+
+    // Tandai lesson selesai
+    Route::post(
+        '/courses/{course:slug}/lessons/{lesson}/complete',
+        [LessonController::class, 'complete']
+    )->name('lessons.complete');
 });
 
 Route::get('/courses', [CourseController::class, 'index'])
