@@ -22,6 +22,7 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'role',
     ];
 
     /**
@@ -48,5 +49,58 @@ class User extends Authenticatable
             'password' => 'hashed',
             'two_factor_confirmed_at' => 'datetime',
         ];
+    }
+
+    /**
+     * Kursus yang diajar oleh instructor ini.
+     * Relasi: User (instructor) hasMany Course.
+     */
+    public function courses(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        // 'instructor_id' = nama kolom foreign key di tabel courses
+        return $this->hasMany(\App\Models\Course::class, 'instructor_id');
+    }
+
+    /**
+     * Data enrollment (pendaftaran) milik user ini.
+     * Relasi: User hasMany Enrollment.
+     */
+    public function enrollments(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(\App\Models\Enrollment::class);
+    }
+
+    /**
+     * Kursus yang di-enroll via tabel pivot enrollments.
+     * Shortcut: $user->enrolledCourses (langsung dapat Course, bukan Enrollment).
+     */
+    public function enrolledCourses(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
+    {
+        return $this->belongsToMany(\App\Models\Course::class, 'enrollments')
+            ->withPivot('enrolled_at');  // Sertakan kolom tambahan dari pivot
+    }
+
+    /**
+     * Komentar yang ditulis user ini.
+     */
+    public function comments(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(\App\Models\Comment::class);
+    }
+
+    /**
+     * Lesson yang sudah diselesaikan user ini.
+     */
+    public function lessonCompletions(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(\App\Models\LessonCompletion::class);
+    }
+
+    /**
+     * Sertifikat yang dimiliki user ini.
+     */
+    public function certificates(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(\App\Models\Certificate::class);
     }
 }
