@@ -10,7 +10,8 @@
         "format:check": "prettier --check resources/",
         "lint": "eslint . --fix",
         "lint:check": "eslint .",
-        "types:check": "tsc --noEmit"
+        "types:check": "tsc --noEmit",
+        "prepare": "husky"
     },
     "devDependencies": {
         "@eslint/js": "^9.19.0",
@@ -24,7 +25,9 @@
         "eslint-plugin-import": "^2.32.0",
         "eslint-plugin-react": "^7.37.3",
         "eslint-plugin-react-hooks": "^7.0.0",
+        "husky": "^9.1.7",
         "laravel-echo": "^2.3.0",
+        "lint-staged": "^16.3.1",
         "prettier": "^3.4.2",
         "prettier-plugin-tailwindcss": "^0.6.11",
         "pusher-js": "^8.4.0",
@@ -72,5 +75,17 @@
         "@tailwindcss/oxide-win32-x64-msvc": "^4.0.1",
         "lightningcss-linux-x64-gnu": "^1.29.1",
         "lightningcss-win32-x64-msvc": "^1.29.1"
+    },
+    "lint-staged": {
+        "*.php": [
+            "./vendor/bin/pint"
+        ],
+        "*.{ts,tsx}": [
+            "eslint --fix",
+            "prettier --write"
+        ],
+        "*.{css,md,json}": [
+            "prettier --write"
+        ]
     }
 }
