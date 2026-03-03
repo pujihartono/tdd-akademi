@@ -49,6 +49,7 @@ export interface Course {
 
 /** Data lesson dari LessonResource. */
 export interface Lesson {
+    comments: any[];
     id: number;
     title: string;
     video_url: string | null;

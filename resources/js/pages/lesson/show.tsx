@@ -13,9 +13,10 @@ import {
     ChevronLeft,
     ChevronRight,
     Circle,
+    MessageSquare,
     PlayCircle,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 // Wayfinder imports
 import { show as courseShow } from '@/actions/App/Http/Controllers/CourseController';
 import { show as lessonShow } from '@/actions/App/Http/Controllers/LessonController';
@@ -75,9 +76,52 @@ export default function LessonShow({
     nextLesson,
 }: Props) {
     const [processing, setProcessing] = useState(false);
-
     // Cek apakah lesson ini sudah diselesaikan
     const isCompleted = completedLessonIds.includes(lesson.data.id);
+    const [commentBody, setCommentBody] = useState('');
+    const [realtimeComments, setRealtimeComments] = useState<any[]>([]);
+    const [currentLessonId, setCurrentLessonId] = useState(lesson.data.id);
+
+    if (lesson.data.id !== currentLessonId) {
+        setRealtimeComments([]); // Kosongkan komentar realtime lama
+        setCurrentLessonId(lesson.data.id); // Update ID yang sedang dilacak
+    }
+
+    const commentsEndRef = useRef<HTMLDivElement>(null);
+    const mergedComments = [
+        ...(lesson.data.comments || []),
+        ...realtimeComments,
+    ];
+
+    const displayComments = Array.from(
+        new Map(mergedComments.map((c) => [c.id, c])).values(),
+    );
+
+    useEffect(() => {
+        commentsEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    }, [displayComments]);
+
+    useEffect(() => {
+        if (!lesson.data.id || !window.Echo) return;
+
+        const channelName = `lesson.${lesson.data.id}`;
+
+        const channel = window.Echo.private(channelName).listen(
+            '.comment.posted',
+            (e: any) => {
+                setRealtimeComments((prev) => {
+                    const isExist = prev.some((c) => c.id === e.commentData.id);
+                    if (isExist) return prev;
+                    return [...prev, e.commentData];
+                });
+            },
+        );
+
+        return () => {
+            channel.stopListening('.comment.posted');
+            window.Echo.leave(channelName);
+        };
+    }, [lesson.data.id]);
 
     /** Handle klik "Mark as Complete" */
     const handleComplete = () => {
@@ -92,6 +136,24 @@ export default function LessonShow({
         );
     };
 
+    const handlePostComment = (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!commentBody.trim()) return;
+
+        router.post(
+            `/courses/${course.data.slug}/lessons/${lesson.data.id}/comments`,
+            { body: commentBody },
+            {
+                preserveScroll: true,
+                onSuccess: () => {
+                    setCommentBody('');
+                    // Reload data tidak sepenuhnya wajib karena Echo akan menyuntikkan data ke user lain,
+                    // Tapi Inertia otomatis me-refresh props saat request POST berhasil,
+                    // state di atas akan tersinkronisasi.
+                },
+            },
+        );
+    };
     return (
         <AppLayout>
             <Head title={`${lesson.data.title} — ${course.data.title}`} />
@@ -191,6 +253,80 @@ export default function LessonShow({
                                 />
                             </div>
                         </div>
+
+                        {/* ========================================= */}
+                        {/* FITUR KOMENTAR REAL-TIME                  */}
+                        {/* ========================================= */}
+                        <Card className="mt-8">
+                            <CardHeader>
+                                <CardTitle className="flex items-center gap-2">
+                                    <MessageSquare className="h-5 w-5" />
+                                    Diskusi Lesson ({displayComments.length})
+                                </CardTitle>
+                            </CardHeader>
+                            <CardContent className="space-y-6">
+                                {/* Form Komentar */}
+                                <form
+                                    onSubmit={handlePostComment}
+                                    className="flex gap-3"
+                                >
+                                    <div className="flex-1">
+                                        <textarea
+                                            value={commentBody}
+                                            onChange={(e) =>
+                                                setCommentBody(e.target.value)
+                                            }
+                                            placeholder="Ada pertanyaan atau diskusi?"
+                                            className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+                                            rows={2}
+                                        />
+                                    </div>
+                                    <Button
+                                        type="submit"
+                                        disabled={!commentBody.trim()}
+                                    >
+                                        Kirim
+                                    </Button>
+                                </form>
+
+                                {/* Daftar Komentar */}
+                                <div className="max-h-[500px] space-y-4 overflow-y-auto pr-2">
+                                    {displayComments.map((comment) => (
+                                        <div
+                                            key={comment.id}
+                                            className="flex gap-3 text-sm"
+                                        >
+                                            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/10 font-bold text-primary">
+                                                {comment.user.name.charAt(0)}
+                                            </div>
+                                            <div className="flex-1 rounded-lg bg-muted p-3">
+                                                <div className="mb-1 flex items-center justify-between">
+                                                    <span className="font-semibold text-foreground">
+                                                        {comment.user.name}
+                                                    </span>
+                                                    <span className="text-xs text-muted-foreground">
+                                                        {new Date(
+                                                            comment.created_at,
+                                                        ).toLocaleTimeString(
+                                                            [],
+                                                            {
+                                                                hour: '2-digit',
+                                                                minute: '2-digit',
+                                                            },
+                                                        )}
+                                                    </span>
+                                                </div>
+                                                <p className="whitespace-pre-wrap text-muted-foreground">
+                                                    {comment.body}
+                                                </p>
+                                            </div>
+                                        </div>
+                                    ))}
+                                    {/* Ref untuk auto-scroll ke bawah saat ada komentar baru */}
+                                    <div ref={commentsEndRef} />
+                                </div>
+                            </CardContent>
+                        </Card>
                     </div>
 
                     {/* ======= SIDEBAR (1/3) ======= */}

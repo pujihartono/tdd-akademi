@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\CommentController;
 use App\Http\Controllers\CourseController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EnrollmentController;
@@ -30,6 +31,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
         '/courses/{course:slug}/lessons/{lesson}/complete',
         [LessonController::class, 'complete']
     )->name('lessons.complete');
+
+    Route::post('/courses/{course:slug}/lessons/{lesson}/comments',
+        [CommentController::class, 'store']
+    )->name('comments.store');
 });
 
 Route::get('/courses', [CourseController::class, 'index'])

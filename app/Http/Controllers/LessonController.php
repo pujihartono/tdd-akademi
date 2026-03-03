@@ -74,6 +74,10 @@ class LessonController extends Controller
             ? $allLessons[$currentIndex + 1]
             : null;
 
+        $lesson->load(['comments' => function ($query) {
+            $query->oldest()->with('user:id,name');
+        }]);
+
         return Inertia::render('lesson/show', [
             'course' => new CourseResource($course),
             'lesson' => new LessonResource($lesson),
