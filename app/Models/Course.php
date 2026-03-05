@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use Database\Factories\CourseFactory;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -52,5 +54,49 @@ class Course extends Model
     public function enrollments(): HasMany
     {
         return $this->hasMany(Enrollment::class);
+    }
+
+    public function certificates(): HasMany
+    {
+        return $this->hasMany(Certificate::class);
+    }
+
+    // -------------------------------------------------------------------------
+    // Local Scopes
+    // -------------------------------------------------------------------------
+
+    /**
+     * Hanya kursus yang sudah dipublish.
+     */
+    public function scopeWherePublished(Builder $query): void
+    {
+        $query->whereNotNull('published_at');
+    }
+
+    // -------------------------------------------------------------------------
+    // Static Query Methods
+    // -------------------------------------------------------------------------
+
+    /**
+     * Ambil daftar kursus published untuk halaman katalog.
+     * Query ini tidak mengandung business rule, hanya presentasi data.
+     */
+    public static function getPublished(int $perPage = 9): LengthAwarePaginator
+    {
+        return static::query()
+            ->with('instructor')
+            ->withCount('lessons')
+            ->wherePublished()
+            ->latest('published_at')
+            ->paginate($perPage);
+    }
+
+    // -------------------------------------------------------------------------
+    // Helpers
+    // -------------------------------------------------------------------------
+
+    public function isPublished(): bool
+    {
+        return $this->published_at !== null;
     }
 }

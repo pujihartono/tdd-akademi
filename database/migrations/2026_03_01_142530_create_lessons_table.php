@@ -17,6 +17,7 @@ return new class extends Migration
             $table->string('title');                   // Judul lesson
             $table->string('video_url')->nullable();   // URL video (YouTube, Vimeo, dll)
             $table->longText('content')->nullable();   // Konten teks/artikel
+            $table->unsignedTinyInteger('order')->default(1);
             $table->timestamps();
         });
     }

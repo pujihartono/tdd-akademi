@@ -57,24 +57,28 @@ class DatabaseSeeder extends Seeder
             'title' => 'Introduction to Laravel 12',
             'video_url' => 'https://www.youtube.com/embed/dQw4w9WgXcQ',
             'content' => 'Overview of Laravel 12 features and what we will build.',
+            'order' => 1,
         ]);
         Lesson::create([
             'course_id' => $course1->id,
             'title' => 'Routing and Controllers',
             'video_url' => 'https://www.youtube.com/embed/dQw4w9WgXcQ',
             'content' => 'Deep dive into routing, named routes, and resource controllers.',
+            'order' => 2,
         ]);
         Lesson::create([
             'course_id' => $course2->id,
             'title' => 'React Fundamentals',
             'video_url' => 'https://www.youtube.com/embed/dQw4w9WgXcQ',
             'content' => 'JSX, components, props, and hooks.',
+            'order' => 1,
         ]);
         Lesson::create([
             'course_id' => $course2->id,
             'title' => 'Inertia.js Deep Dive',
             'video_url' => 'https://www.youtube.com/embed/dQw4w9WgXcQ',
             'content' => 'How Inertia bridges Laravel and React.',
+            'order' => 2,
         ]);
 
         // === 5. Enroll semua siswa ke kursus pertama ===

@@ -14,8 +14,11 @@ class LessonResource extends JsonResource
             'title' => $this->title,
             'video_url' => $this->video_url,
             'content' => $this->content,
+            'order' => $this->order,
 
-            'comments' => $this->whenLoaded('comments'),
+            'comments' => CommentResource::collection(
+                $this->whenLoaded('comments')
+            ),
         ];
     }
 }

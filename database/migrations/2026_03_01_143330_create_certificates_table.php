@@ -17,6 +17,7 @@ return new class extends Migration
             $table->foreignId('course_id')->constrained()->cascadeOnDelete();
             // Nomor sertifikat unik, contoh: "ACAD-AB12CD34"
             $table->string('certificate_number')->unique();
+            $table->timestamp('issued_at')->default(now());
             $table->timestamps();
             // CONSTRAINT: satu sertifikat per user per course
             $table->unique(['user_id', 'course_id']);

@@ -3,7 +3,9 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
@@ -102,5 +104,67 @@ class User extends Authenticatable
     public function certificates(): \Illuminate\Database\Eloquent\Relations\HasMany
     {
         return $this->hasMany(\App\Models\Certificate::class);
+    }
+
+    /**
+     * Instruktur di kelas terkait
+     */
+    public function instructedCourses(): HasMany
+    {
+        return $this->hasMany(Course::class, 'instructor_id');
+    }
+
+    // -------------------------------------------------------------------------
+    // Domain Methods
+    // -------------------------------------------------------------------------
+
+    /**
+     * Ambil kursus yang di-enroll beserta relasi yang dibutuhkan di dashboard.
+     * Query ini milik User, bukan tanggung jawab controller.
+     *
+     * @return Collection<int, Course>
+     */
+    public function getEnrolledCourses(): Collection
+    {
+        return $this->enrolledCourses()
+            ->with('instructor')
+            ->withCount('lessons')
+            ->get();
+    }
+
+    /**
+     * Ambil kursus yang diajar beserta statistik yang dibutuhkan di dashboard.
+     *
+     * @return Collection<int, Course>
+     */
+    public function getTeachingCourses(): Collection
+    {
+        return $this->instructedCourses()
+            ->withCount(['lessons', 'enrollments'])
+            ->get();
+    }
+
+    /**
+     * Ambil ID lesson yang sudah diselesaikan user di suatu kursus.
+     *
+     * @return array<int>
+     */
+    public function completedLessonIdsForCourse(Course $course): array
+    {
+        return $this->lessonCompletions()
+            ->whereIn('lesson_id', $course->lessons->pluck('id'))
+            ->pluck('lesson_id')
+            ->all();
+    }
+
+    /**
+     * Ambil sertifikat user untuk kursus tertentu.
+     * Null jika belum mendapat sertifikat.
+     */
+    public function certificateFor(Course $course): ?Certificate
+    {
+        return $this->certificates()
+            ->where('course_id', $course->id)
+            ->first();
     }
 }

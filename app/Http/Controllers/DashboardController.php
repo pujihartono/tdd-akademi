@@ -17,15 +17,10 @@ class DashboardController extends Controller
         $user = $request->user();
 
         // Kursus yang di-enroll siswa (via relasi belongsToMany)
-        $enrolledCourses = $user->enrolledCourses()
-            ->with('instructor')
-            ->withCount('lessons')
-            ->get();
+        $enrolledCourses = $user->getEnrolledCourses();
 
         // Kursus yang diajar (jika user adalah instructor)
-        $teachingCourses = $user->courses()
-            ->withCount(['lessons', 'enrollments'])
-            ->get();
+        $teachingCourses = $user->getTeachingCourses();
 
         return Inertia::render('dashboard', [
             'enrolledCourses' => CourseResource::collection($enrolledCourses),

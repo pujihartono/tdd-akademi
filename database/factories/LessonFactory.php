@@ -23,6 +23,7 @@ class LessonFactory extends Factory
             'title' => fake()->sentence(),
             'video_url' => 'https://example.com/video/'.fake()->uuid(),
             'content' => fake()->paragraphs(3, true), // 3 paragraf digabung jadi string
+            'order' => $this->faker->numberBetween(1, 100),
         ];
     }
 }

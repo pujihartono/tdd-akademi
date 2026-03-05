@@ -24,6 +24,7 @@ class CertificateFactory extends Factory
             'user_id' => User::factory(),
             'course_id' => Course::factory(),
             'certificate_number' => 'ACAD-'.Str::upper(Str::random(8)),
+            'issued_at' => now(),
         ];
     }
 }
