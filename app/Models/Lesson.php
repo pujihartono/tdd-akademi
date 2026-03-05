@@ -67,6 +67,6 @@ class Lesson extends Model
      */
     public function loadComments(): self
     {
-        return $this->load(['comments' => fn ($query) => $query->oldest()->with('user:id,name')]);
+        return $this->load(['comments' => fn ($query) => $query->oldest()->with('user:id,name,role')]);
     }
 }
